@@ -1,0 +1,280 @@
+# ProjectDocs — Complete Deployment Guide
+# Free Hosting on Railway (Backend) + Vercel (Frontend) + MongoDB Atlas (Database)
+# ════════════════════════════════════════════════════════════════════════════════
+# Total time: ~2 hours | Cost: FREE to start
+# ════════════════════════════════════════════════════════════════════════════════
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 1 — GITHUB ACCOUNT (5 minutes)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Go to https://github.com → Sign Up (free)
+2. Create a new repository:
+   - Click the "+" button → "New repository"
+   - Name it: projectdocs
+   - Set to "Public"
+   - Click "Create repository"
+
+3. Upload all project files:
+   - Click "uploading an existing file"
+   - Drag the entire projectdocs folder contents
+   - Click "Commit changes"
+
+Keep your GitHub repo URL — you'll need it in the next steps.
+Format: https://github.com/YOUR-USERNAME/projectdocs
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 2 — MONGODB ATLAS (15 minutes)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This is your database — where all data is permanently stored.
+
+1. Go to https://cloud.mongodb.com → Sign Up (free)
+
+2. Create a free cluster:
+   - Click "Build a Database"
+   - Choose "FREE" tier (M0 Sandbox)
+   - Select region: Mumbai (ap-south-1) for India
+   - Click "Create"
+
+3. Create a database user:
+   - In left menu click "Database Access"
+   - Click "Add New Database User"
+   - Username: projectdocs_user
+   - Password: Create a STRONG password — write it down!
+   - Role: "Atlas Admin"
+   - Click "Add User"
+
+4. Allow all IP addresses (so Railway can connect):
+   - In left menu click "Network Access"
+   - Click "Add IP Address"
+   - Click "Allow Access from Anywhere" → Confirm
+   - (You can restrict this later for more security)
+
+5. Get your connection string:
+   - Click "Database" in left menu
+   - Click "Connect" on your cluster
+   - Click "Drivers"
+   - Copy the connection string — it looks like:
+     mongodb+srv://projectdocs_user:<password>@cluster0.xxxxx.mongodb.net/
+   - Replace <password> with your actual password
+
+   ✅ SAVE THIS — you need it in Step 3
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 3 — DEPLOY BACKEND ON RAILWAY (20 minutes)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Railway hosts your FastAPI backend server for free.
+
+1. Go to https://railway.app → Login with GitHub
+
+2. Click "New Project" → "Deploy from GitHub repo"
+
+3. Select your "projectdocs" repository
+
+4. Railway will detect the project. Configure it:
+   - Click on the new service
+   - Go to "Settings" tab
+   - Set "Root Directory" to: backend
+   - Set "Start Command" to: uvicorn main:app --host 0.0.0.0 --port 8000
+
+5. Add Environment Variables:
+   - Click the "Variables" tab
+   - Add these one by one (click "New Variable" for each):
+
+   MONGO_URL      = [paste your MongoDB connection string from Step 2]
+   DB_NAME        = projectdocs
+   SECRET_KEY     = [generate a random 32-char string at randomkeygen.com]
+   FRONTEND_URL   = https://projectdocs.vercel.app
+                    (⚠ you'll update this after Step 4)
+
+6. Click "Deploy" — wait 2-3 minutes
+
+7. Get your backend URL:
+   - Click "Settings" → copy the domain
+   - It looks like: https://projectdocs-backend-xxxx.railway.app
+
+   ✅ SAVE THIS — you need it in Step 4
+
+8. Test it works:
+   - Open in browser: https://your-railway-url.railway.app/health
+   - You should see: {"status":"ok","version":"1.0.0"}
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 4 — DEPLOY FRONTEND ON VERCEL (15 minutes)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Vercel hosts your React frontend for free.
+
+1. Go to https://vercel.com → Login with GitHub
+
+2. Click "New Project" → Import your "projectdocs" repo
+
+3. Configure:
+   - Framework Preset: Vite
+   - Root Directory: frontend
+   - Build Command: npm run build
+   - Output Directory: dist
+
+4. Add Environment Variables:
+   - Expand "Environment Variables"
+   - Add:
+   VITE_API_URL = [your Railway backend URL from Step 3]
+   Example: https://projectdocs-backend-xxxx.railway.app
+
+5. Click "Deploy" — wait 2-3 minutes
+
+6. Get your frontend URL:
+   - It looks like: https://projectdocs-xxxx.vercel.app
+   - Or set a custom name: projectdocs.vercel.app
+
+   ✅ SAVE THIS — this is your live app URL!
+
+7. Update Railway with your frontend URL:
+   - Go back to Railway → your project → Variables
+   - Update FRONTEND_URL to your Vercel URL
+   - Railway will redeploy automatically
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 5 — ADD CUSTOM DOMAIN (Optional, 15 minutes)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Instead of projectdocs-xxxx.vercel.app, use yourapp.com
+
+1. Buy a domain from GoDaddy or Namecheap (~₹800/year)
+   Suggested names:
+   - projectdocs.in
+   - projectflow.in
+   - pmportal.in
+
+2. In Vercel → Settings → Domains → Add your domain
+
+3. In your domain registrar (GoDaddy/Namecheap):
+   - Go to DNS settings
+   - Add CNAME record: www → cname.vercel-dns.com
+   - Add A record: @ → 76.76.21.21
+
+4. Wait 10-30 minutes for DNS to propagate
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 6 — TEST YOUR LIVE APP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open your Vercel URL in browser and test:
+
+1. Login with demo accounts:
+   - Admin:   admin@projectdocs.com / Admin@1234
+   - PM:      pm@projectdocs.com / PM@1234
+   - Client:  client@projectdocs.com / Client@1234
+
+2. Create a new project → add team members
+
+3. Open Planning → Risk Register → add 2-3 risks
+
+4. Open Execution → UAT → add test cases → switch to Client view
+
+5. Try exporting a document as PDF
+
+If any step fails, see TROUBLESHOOTING below.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ "Cannot connect to server" on login
+   → Check VITE_API_URL in Vercel matches your Railway URL exactly
+   → Make sure Railway is running (check Railway dashboard)
+
+❌ "Invalid token" or keeps logging out
+   → Your SECRET_KEY might be too short — must be 32+ random characters
+   → Generate a new one at randomkeygen.com → update in Railway Variables
+
+❌ Backend not starting on Railway
+   → Check Railway logs (click your service → Logs tab)
+   → Make sure MONGO_URL has your actual password (not <password>)
+   → Confirm MongoDB Network Access allows 0.0.0.0/0
+
+❌ Frontend shows blank white page
+   → Check Vercel build logs for errors
+   → Make sure Root Directory is set to "frontend"
+   → Confirm VITE_API_URL does NOT have a trailing slash
+
+❌ Data not saving
+   → Open browser console (F12) → check for red errors
+   → Usually means backend URL is wrong or MongoDB disconnected
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MONTHLY COSTS SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Free Tier (for testing and early users):
+  MongoDB Atlas M0    → FREE (512MB storage)
+  Railway Starter     → FREE ($5 credit/month)
+  Vercel Hobby        → FREE
+  ─────────────────────────────────────────
+  Total               → ₹0/month
+
+Paid Tier (when you have paying customers):
+  MongoDB Atlas M2    → ~$9/month (₹750)
+  Railway Developer   → $20/month (₹1,660)
+  Vercel Pro          → $20/month (₹1,660)
+  Domain name         → ₹800/year
+  ─────────────────────────────────────────
+  Total               → ~₹4,100/month
+
+You need only 2 paying customers at ₹2,999/month to break even!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DEFAULT LOGIN CREDENTIALS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+These are created automatically when the app first starts:
+
+Role            Email                       Password
+──────────────────────────────────────────────────────
+Admin           admin@projectdocs.com       Admin@1234
+Project Manager pm@projectdocs.com          PM@1234
+Client          client@projectdocs.com      Client@1234
+
+⚠ IMPORTANT: Change these passwords immediately after going live!
+  Login as Admin → Users section → update passwords
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WHAT'S INCLUDED IN THIS PACKAGE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+backend/
+  main.py           → Complete FastAPI backend (all APIs)
+  requirements.txt  → Python dependencies
+  Dockerfile        → Container configuration
+  .env.example      → Environment variables template
+
+frontend/
+  src/App.jsx       → Complete React application
+  src/api.js        → Backend API connection layer
+  src/index.css     → Global styles
+  package.json      → Dependencies
+  vite.config.js    → Build configuration
+  index.html        → Entry point
+
+docker-compose.yml  → Run everything locally
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NEED HELP?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+If you get stuck at any step, take a screenshot of the error
+and ask Claude to help you debug it. Include:
+- Which step you're on
+- The exact error message
+- A screenshot if possible

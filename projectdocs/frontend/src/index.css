@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #08080F; --bg2: #0D0D16; --bg3: #12121E; --bg4: #16162A;
+  --border: #1E1E2E; --border2: #2A2A3E;
+  --text: #E8E8F8; --text2: #9898B8; --text3: #5A5A7A; --text4: #3A3A5A;
+  --blue: #6C8EBF; --green: #7FB069; --amber: #E8A838; --purple: #9B72CF; --red: #E07461;
+  --blue-bg: #0A1528; --green-bg: #0A1A0C; --amber-bg: #1A1008; --purple-bg: #160E28; --red-bg: #1A0808;
+  --font: 'DM Sans', sans-serif;
+  --font-serif: 'DM Serif Display', Georgia, serif;
+  --font-mono: 'DM Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+input, textarea, select, button { font-family: var(--font); font-size: 14px; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
